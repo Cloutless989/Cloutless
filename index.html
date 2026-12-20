@@ -197,14 +197,25 @@
     };
 
     document.getElementById("signupBtn").onclick = async () => {
-      const email = document.getElementById("email").value.trim();
-      const password = document.getElementById("password").value;
-      const { error } = await supabaseClient.auth.signUp({ email, password });
-      document.getElementById("authMsg").textContent = error
-        ? error.message
-        : "Account created! Check your email if confirmation is enabled.";
-      loadApp();
+      const msg = document.getElementById("authMsg");
+      msg.textContent = "Bezig met aanmaken...";
+      try {
+        if (typeof supabase === "undefined") {
+          msg.textContent = "Supabase-script is nog niet geladen.";
+          return;
+        }
+        const email = document.getElementById("email").value.trim();
+        const password = document.getElementById("password").value;
+        const { error } = await supabaseClient.auth.signUp({ email, password });
+        msg.textContent = error
+          ? error.message
+          : "Account created! Check your email if confirmation is enabled.";
+        loadApp();
+      } catch (err) {
+        msg.textContent = "Fout: " + err.message;
+      }
     };
+
 
     document.getElementById("applyBtn").onclick = async () => {
       const links = document.getElementById("links").value
